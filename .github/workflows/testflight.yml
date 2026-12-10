@@ -14,7 +14,7 @@ on:
 
 jobs:
   ios:
-    runs-on: macos-26
+    runs-on: macos-15   # macos-26 kuyrugu doluydu (10 Ara); Xcode 26 macos-15 imajinda da var
     timeout-minutes: 90
     env:
       TEAM_ID: CCC3VNUUXP
