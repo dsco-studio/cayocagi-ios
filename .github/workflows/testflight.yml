@@ -79,6 +79,40 @@ jobs:
             archive | tail -n 200
           test -d "$RUNNER_TEMP/CayOcagi.xcarchive"
 
+      - name: Ad-hoc IPA (kayıtlı iPhone'a doğrudan kurulum için)
+        # TestFlight hesap sorunu yüzünden: Apple incelemesi için gerçek cihazda ekran kaydı gerekiyor (11 Ara).
+        continue-on-error: true
+        run: |
+          cat > "$RUNNER_TEMP/AdHoc.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>release-testing</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>compileBitcode</key><false/>
+            <key>thinning</key><string>&lt;none&gt;</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/CayOcagi.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/AdHoc.plist" \
+            -exportPath "$RUNNER_TEMP/adhoc" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+          ls -la "$RUNNER_TEMP/adhoc"
+
+      - name: Ad-hoc IPA'yı sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CayOcagi-adhoc-ipa
+          path: ${{ runner.temp }}/adhoc/*.ipa
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: TestFlight'a yükle
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
