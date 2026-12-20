@@ -7,7 +7,7 @@ import jwt, requests
 
 BUNDLE = "com.dsco.cayocagi"
 API = "https://api.appstoreconnect.apple.com"
-BAD_BUILDS = {"9"}          # acilista cokuyor, asla baglanmaz
+BAD_BUILDS = {"9", "10"}    # 10: FB cerceveleri gomulmemis, acilista cokuyor
 
 WHATS_NEW = {
     "tr": "Performans iyileştirmeleri ve küçük düzeltmeler. Çayın tadını çıkar!",
