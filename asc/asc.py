@@ -57,6 +57,12 @@ def main():
         print("derleme", pv, a["version"], a["processingState"], a.get("expired"), b["id"])
         builds.append((pv, a["version"], a["processingState"], b["id"]))
     if mode == "durum":
+        for v in vers[:1]:
+            for L in call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]:
+                for st in call("GET", f"/v1/appStoreVersionLocalizations/{L['id']}/appPreviewSets")["data"]:
+                    for p in call("GET", f"/v1/appPreviewSets/{st['id']}/appPreviews")["data"]:
+                        print("onizleme", v["attributes"]["versionString"], L["attributes"]["locale"], st["attributes"]["previewType"],
+                              p["attributes"].get("assetDeliveryState"), p["attributes"].get("fileName"))
         return
     want = sys.argv[2]
     v = next((x for x in vers if x["attributes"]["versionString"] == want), None)
