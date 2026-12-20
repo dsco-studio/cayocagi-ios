@@ -9,7 +9,7 @@ name: TestFlight
 on:
   push:
     branches: [main]
-    paths: ["xcode/**", ".github/workflows/**"]
+    paths: ["xcode/**", ".github/workflows/testflight.yml"]
   workflow_dispatch:
 
 permissions:
