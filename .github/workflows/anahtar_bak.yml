@@ -1,0 +1,16 @@
+name: Anahtar bak
+on: { push: { branches: [anahtar-bak] } }
+permissions: { contents: read }
+jobs:
+  bak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SP: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          AL: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          KP: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+        run: |
+          for a in KS SP AL KP; do [ -n "${!a}" ] && echo "SONUC $a DOLU" || echo "SONUC $a BOS"; done
+          [ -n "$KS" ] && { python3 -c "import os,base64,re;t=os.environ['KS'].split('base64,')[-1];t=chr(10).join(l for l in t.splitlines() if '-----' not in l);t=re.sub(r'[^A-Za-z0-9+/_-]','',t).replace('-','+').replace('_','/');t+='='*(-len(t)%4);open('/tmp/k','wb').write(base64.b64decode(t))"; keytool -list -v -keystore /tmp/k -storepass "$SP" 2>/dev/null | grep "SHA1:" | sed 's/^/SONUC /'; rm -f /tmp/k; } || true
